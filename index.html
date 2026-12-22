@@ -58,11 +58,11 @@ label{font-size:13px;font-weight:600} .check{display:flex;gap:8px;align-items:ce
 
 <div id="tools" class="row"><button class="alt" id="exportCsv">⬇ Export CSV backup</button><button class="alt" id="exportJson">⬇ Export JSON backup</button><button class="alt" onclick="window.print()">🖨 Print list</button></div>
 <div id="listings"></div>
-<p class="muted">Free lookups on each card: Google Maps, FEMA flood map, USGS topo map, county tax/parcel search. No paid API. Removing a property archives it (restorable) — nothing is permanently deleted.</p>
+<p class="muted">Free lookups on each card: Google Maps, FEMA flood map, USGS topo map, county tax/parcel search. No paid API. Archiving a property keeps it restorable; archived properties can be restored or deleted completely.</p>
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getFirestore,enableIndexedDbPersistence,collection,addDoc,onSnapshot,updateDoc,doc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,enableIndexedDbPersistence,collection,addDoc,onSnapshot,updateDoc,deleteDoc,doc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={
     apiKey: "AIzaSyAkEAZd2EDvEj3Kv6FCtXv8aWpIG-Rwq6A",
     authDomain: "real-estate-assessor.firebaseapp.com",
@@ -120,12 +120,13 @@ function render(){
     <a target="_blank" href="https://www.google.com/search?q=${encodeURIComponent((item.county||"")+" county tax assessor parcel "+(item.parcel||item.address||""))}">County parcel/tax</a>
     ${item.listingUrl?`<a target="_blank" href="${esc(item.listingUrl)}">Listing</a>`:""}</p>
    <div class="row"><button class="small edit-btn">✏️ Edit</button>
-   ${item.archived?`<button class="small alt restore-btn">↩ Restore</button>`:`<button class="small danger archive-btn">Archive (not delete)</button>`}</div>
+   ${item.archived?`<button class="small alt restore-btn">↩ Restore</button><button class="small danger delete-btn">🗑 Delete completely</button>`:`<button class="small danger archive-btn">Archive</button>`}</div>
   </div>`:""}`;
   div.querySelector(".card-header").onclick=()=>{openId=openId===item.id?null:item.id;render()};
   const eb=div.querySelector(".edit-btn");if(eb)eb.onclick=e=>{e.stopPropagation();editItem(item)};
   const ab=div.querySelector(".archive-btn");if(ab)ab.onclick=async e=>{e.stopPropagation();if(confirm("Archive this property? It can be restored."))await updateDoc(doc(db,"listings",item.id),{archived:true,updatedAt:serverTimestamp()})};
   const rb=div.querySelector(".restore-btn");if(rb)rb.onclick=async e=>{e.stopPropagation();await updateDoc(doc(db,"listings",item.id),{archived:false,updatedAt:serverTimestamp()})};
+  const dbtn=div.querySelector(".delete-btn");if(dbtn)dbtn.onclick=async e=>{e.stopPropagation();if(confirm(`Delete "${item.address||"this property"}" completely?\n\nThis permanently deletes it and cannot be undone.`))try{await deleteDoc(doc(db,"listings",item.id));if(openId===item.id)openId=null}catch(err){alert("Could not delete: "+err.message)}};
   $("listings").appendChild(div);
  });
 }
