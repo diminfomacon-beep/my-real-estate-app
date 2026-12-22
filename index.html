@@ -20,6 +20,9 @@ label{font-size:13px;font-weight:600} .check{display:flex;gap:8px;align-items:ce
 #formWrap summary::after{content:"▼";font-size:14px}
 #formWrap[open] summary::after{content:"▲"}
 #summary{text-align:center;font-weight:600;margin:8px 0} .muted{color:#64748b;font-size:13px}
+input.req-empty{border:2px solid #dc2626;background:#fef2f2;outline:none}
+input.req-filled{border:2px solid #16a34a;background:#f0fdf4;outline:none}
+.req-note{font-size:13px;margin:6px 0}.req-note .r{color:#dc2626;font-weight:700}.req-note .g{color:#16a34a;font-weight:700}
 @media print{form,details,#tools,#searchbar{display:none}}
 </style></head><body>
 <h1>🏡 Property Tracker</h1>
@@ -35,6 +38,7 @@ label{font-size:13px;font-weight:600} .check{display:flex;gap:8px;align-items:ce
 
 <details id="formWrap"><summary><b id="formTitle">➕ Add a property</b></summary>
 <form id="form">
+<p class="req-note">* Required — <span class="r">red</span> until filled in, then <span class="g">green</span>.</p>
 <div class="row"><select id="type"><option value="land">Land</option><option value="house">House</option></select>
 <select id="interest"><option value="neutral">Neutral interest</option><option value="high">High interest</option><option value="low">Low interest</option></select>
 <select id="pstatus"><option>Watching</option><option>Visit planned</option><option>Visited</option><option>Offer made</option><option>Passed</option><option>Bought</option></select></div>
@@ -43,7 +47,7 @@ label{font-size:13px;font-weight:600} .check{display:flex;gap:8px;align-items:ce
 <input id="listingUrl" placeholder="Listing link (Realtor/Zillow/etc.)" type="url">
 <div id="houseFields" style="display:none"><div class="row">
 <input id="sqft" placeholder="Sq Ft" type="number"><input id="beds" placeholder="Beds" type="number" step="0.5"><input id="baths" placeholder="Baths" type="number" step="0.5"></div></div>
-<div class="row"><input id="acres" placeholder="Acres" type="number" step="0.01"><input id="cost" placeholder="Asking price $" type="number" step="0.01" required><input id="taxes" placeholder="Taxes $/yr" type="number" step="0.01"></div>
+<div class="row"><input id="acres" placeholder="Acres" type="number" step="0.01"><input id="cost" placeholder="Asking price $ *" type="number" step="0.01" required><input id="taxes" placeholder="Taxes $/yr" type="number" step="0.01"></div>
 <div class="row"><input id="flood" placeholder="Flood factor (1-10)" type="number" step="0.1"><input id="floodZone" placeholder="Flood zone (e.g. X, AE)"></div>
 <input id="topo" placeholder="Topography (flat, sloped, wooded, creek...)">
 <div class="row"><input id="zoning" placeholder="Zoning"><input id="utilities" placeholder="Utilities (water/septic/well/power)"></div>
@@ -81,6 +85,11 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const num=id=>{const v=$(id).value;return v===""?null:parseFloat(v)};
 const money=n=>n!=null&&!isNaN(n)?"$"+Number(n).toLocaleString(undefined,{maximumFractionDigits:0}):"—";
 $("checks").innerHTML=CHECKS.map((c,i)=>`<label class="check"><input type="checkbox" id="chk${i}"> ${c}</label>`).join("");
+const REQ=["address","cost"];
+function updateReq(){REQ.forEach(id=>{const el=$(id),filled=el.value.trim()!==""&&(id!=="cost"||!isNaN(parseFloat(el.value)));
+ el.classList.toggle("req-filled",filled);el.classList.toggle("req-empty",!filled)})}
+REQ.forEach(id=>{$(id).addEventListener("input",updateReq);$(id).addEventListener("change",updateReq)});
+updateReq();
 function perAcre(i){return i.cost&&i.acres?i.cost/i.acres:null}
 function render(){
  const q=$("search").value.toLowerCase(),f=$("filter").value,sf=$("statusFilter").value,arch=$("showArchived").checked;
@@ -138,8 +147,8 @@ function editItem(item){editId=item.id;$("formWrap").open=true;$("formTitle").te
  set("utilities",item.utilities);set("access",item.access);set("desc",item.description);set("pros",item.pros);set("cons",item.cons);
  set("nextStep",item.nextStep);set("nextDate",item.nextDate);set("sqft",item.sqft);set("beds",item.beds);set("baths",item.baths);
  CHECKS.forEach((_,i)=>$("chk"+i).checked=!!(item.checklist||[])[i]);
- $("houseFields").style.display=item.type==="house"?"block":"none";window.scrollTo(0,0);}
-function resetForm(){$("form").reset();editId=null;$("formTitle").textContent="➕ Add a property";$("saveBtn").textContent="Save Property";$("cancelEdit").style.display="none";$("houseFields").style.display="none";$("formWrap").open=false}
+ $("houseFields").style.display=item.type==="house"?"block":"none";updateReq();window.scrollTo(0,0);}
+function resetForm(){$("form").reset();editId=null;$("formTitle").textContent="➕ Add a property";$("saveBtn").textContent="Save Property";$("cancelEdit").style.display="none";$("houseFields").style.display="none";$("formWrap").open=false;updateReq()}
 $("cancelEdit").onclick=resetForm;
 $("form").onsubmit=async e=>{e.preventDefault();
  const data={type:$("type").value,address:$("address").value.trim(),county:$("county").value.trim(),parcel:$("parcel").value.trim(),
