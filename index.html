@@ -15,6 +15,10 @@ button{background:#166534;color:#fff;border:none;cursor:pointer;font-weight:600}
 .links a{display:inline-block;margin:3px 6px 3px 0;font-size:13px}
 label{font-size:13px;font-weight:600} .check{display:flex;gap:8px;align-items:center;font-weight:400}
 .check input{width:auto} details{background:#fff;border-radius:10px;padding:10px 14px;margin:10px 0}
+#formWrap summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none;padding:4px 0}
+#formWrap summary::-webkit-details-marker{display:none}
+#formWrap summary::after{content:"▼";font-size:14px}
+#formWrap[open] summary::after{content:"▲"}
 #summary{text-align:center;font-weight:600;margin:8px 0} .muted{color:#64748b;font-size:13px}
 @media print{form,details,#tools,#searchbar{display:none}}
 </style></head><body>
@@ -29,7 +33,7 @@ label{font-size:13px;font-weight:600} .check{display:flex;gap:8px;align-items:ce
 <label class="check"><input type="checkbox" id="showArchived"> Show archived (removed) properties</label>
 </div>
 
-<details id="formWrap" open><summary><b id="formTitle">➕ Add a property</b></summary>
+<details id="formWrap"><summary><b id="formTitle">➕ Add a property</b></summary>
 <form id="form">
 <div class="row"><select id="type"><option value="land">Land</option><option value="house">House</option></select>
 <select id="interest"><option value="neutral">Neutral interest</option><option value="high">High interest</option><option value="low">Low interest</option></select>
@@ -134,7 +138,7 @@ function editItem(item){editId=item.id;$("formWrap").open=true;$("formTitle").te
  set("nextStep",item.nextStep);set("nextDate",item.nextDate);set("sqft",item.sqft);set("beds",item.beds);set("baths",item.baths);
  CHECKS.forEach((_,i)=>$("chk"+i).checked=!!(item.checklist||[])[i]);
  $("houseFields").style.display=item.type==="house"?"block":"none";window.scrollTo(0,0);}
-function resetForm(){$("form").reset();editId=null;$("formTitle").textContent="➕ Add a property";$("saveBtn").textContent="Save Property";$("cancelEdit").style.display="none";$("houseFields").style.display="none"}
+function resetForm(){$("form").reset();editId=null;$("formTitle").textContent="➕ Add a property";$("saveBtn").textContent="Save Property";$("cancelEdit").style.display="none";$("houseFields").style.display="none";$("formWrap").open=false}
 $("cancelEdit").onclick=resetForm;
 $("form").onsubmit=async e=>{e.preventDefault();
  const data={type:$("type").value,address:$("address").value.trim(),county:$("county").value.trim(),parcel:$("parcel").value.trim(),
