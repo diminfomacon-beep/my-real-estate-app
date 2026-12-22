@@ -1,124 +1,65 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#2563eb">
-<meta charset="UTF-8">
-<title>Investment Tracker</title>
+<html lang="en"><head>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#14532d">
+<meta charset="UTF-8"><title>Property Tracker</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <style>
-body {
-  font-family: 'Segoe UI', sans-serif;
-  padding: 20px;
-  max-width: 600px;
-  margin: auto;
-  background: #f9fafb;
-}
-h1 { text-align: center; }
+body{font-family:'Segoe UI',sans-serif;padding:16px;max-width:760px;margin:auto;background:#f3f7f2;color:#1c2a1e}
+h1{text-align:center;margin:6px 0} input,select,textarea,button{padding:11px;margin:4px 0;width:100%;box-sizing:border-box;border-radius:8px;border:1px solid #cbd5c0;font-size:15px}
+button{background:#166534;color:#fff;border:none;cursor:pointer;font-weight:600} button.alt{background:#475569} button.danger{background:#b91c1c} button.small{width:auto;padding:7px 12px;font-size:13px}
+.row{display:flex;gap:8px}.row>*{flex:1}.card{background:#fff;border-radius:10px;margin:10px 0;box-shadow:0 2px 5px rgba(0,0,0,.1);overflow:hidden}
+.card-header{padding:14px;cursor:pointer}.card-body{padding:14px;border-top:1px solid #e5e7eb;background:#f8faf8}
+.high{border-left:7px solid #22c55e}.low{border-left:7px solid #ef4444}.neutral{border-left:7px solid #9ca3af}
+.badge{display:inline-block;background:#dcfce7;border-radius:20px;padding:2px 10px;font-size:12px;margin:2px 2px 2px 0}
+.badge.warn{background:#fee2e2}.badge.info{background:#dbeafe}
+.links a{display:inline-block;margin:3px 6px 3px 0;font-size:13px}
+label{font-size:13px;font-weight:600} .check{display:flex;gap:8px;align-items:center;font-weight:400}
+.check input{width:auto} details{background:#fff;border-radius:10px;padding:10px 14px;margin:10px 0}
+#summary{text-align:center;font-weight:600;margin:8px 0} .muted{color:#64748b;font-size:13px}
+@media print{form,details,#tools,#searchbar{display:none}}
+</style></head><body>
+<h1>🏡 Property Tracker</h1>
+<div id="status" style="text-align:center"></div><div id="summary"></div>
 
-input, select, textarea, button {
-  padding: 12px;
-  margin: 5px 0;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.card {
-  background: white;
-  border-radius: 8px;
-  margin-bottom: 10px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-.card-header {
-  padding: 15px;
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-}
-.card-body {
-  padding: 15px;
-  border-top: 1px solid #eee;
-  background: #f8fafc;
-}
-
-.high { border-left: 6px solid #22c55e; }
-.low { border-left: 6px solid #ef4444; }
-.neutral { border-left: 6px solid #9ca3af; }
-
-button {
-  background: #2563eb;
-  color: white;
-  border: none;
-  cursor: pointer;
-}
-button.delete {
-  background: #ef4444;
-}
-</style>
-</head>
-
-<body>
-
-<h1>Investment Tracker</h1>
-  <div id="status" style="text-align:center; margin-bottom:10px;"></div>
-
-<!-- SEARCH -->
-<input id="search" placeholder="Search address...">
-<select id="filter">
-<option value="all">All</option>
-<option value="high">High</option>
-<option value="neutral">Neutral</option>
-<option value="low">Low</option>
-</select>
-
-<!-- FORM -->
-<form id="form">
-<select id="type">
-<option value="land">Land</option>
-<option value="house">House</option>
-</select>
-
-<input id="address" placeholder="Address" required>
-
-<div id="houseFields" style="display:none;">
-<input id="sqft" placeholder="Sq Ft" type="number" step="1">
-<input id="beds" placeholder="Beds" type="number" step="0.1">
-<input id="baths" placeholder="Baths" type="number" step="0.1">
+<div id="searchbar">
+<input id="search" placeholder="Search address, county, parcel, notes...">
+<div class="row"><select id="filter"><option value="all">All interest</option><option value="high">High</option><option value="neutral">Neutral</option><option value="low">Low</option></select>
+<select id="statusFilter"><option value="all">All status</option><option>Watching</option><option>Visit planned</option><option>Visited</option><option>Offer made</option><option>Passed</option><option>Bought</option></select>
+<select id="sort"><option value="interest">Sort: Interest</option><option value="priceAsc">Price low→high</option><option value="perAcre">$/acre low→high</option><option value="acres">Acres high→low</option><option value="newest">Newest added</option></select></div>
+<label class="check"><input type="checkbox" id="showArchived"> Show archived (removed) properties</label>
 </div>
 
-<input id="acres" placeholder="Acres" type="number" step="0.01">
-<input id="cost" placeholder="Cost" type="number" step="0.01" required>
-<input id="flood" placeholder="Flood Factor" type="number" step="0.1">
-<input id="topo" placeholder="Topography">
-<textarea id="desc" placeholder="Description"></textarea>
+<details id="formWrap" open><summary><b id="formTitle">➕ Add a property</b></summary>
+<form id="form">
+<div class="row"><select id="type"><option value="land">Land</option><option value="house">House</option></select>
+<select id="interest"><option value="neutral">Neutral interest</option><option value="high">High interest</option><option value="low">Low interest</option></select>
+<select id="pstatus"><option>Watching</option><option>Visit planned</option><option>Visited</option><option>Offer made</option><option>Passed</option><option>Bought</option></select></div>
+<input id="address" placeholder="Address *" required>
+<div class="row"><input id="county" placeholder="County"><input id="parcel" placeholder="Parcel / APN #"></div>
+<input id="listingUrl" placeholder="Listing link (Realtor/Zillow/etc.)" type="url">
+<div id="houseFields" style="display:none"><div class="row">
+<input id="sqft" placeholder="Sq Ft" type="number"><input id="beds" placeholder="Beds" type="number" step="0.5"><input id="baths" placeholder="Baths" type="number" step="0.5"></div></div>
+<div class="row"><input id="acres" placeholder="Acres" type="number" step="0.01"><input id="cost" placeholder="Asking price $" type="number" step="0.01" required><input id="taxes" placeholder="Taxes $/yr" type="number" step="0.01"></div>
+<div class="row"><input id="flood" placeholder="Flood factor (1-10)" type="number" step="0.1"><input id="floodZone" placeholder="Flood zone (e.g. X, AE)"></div>
+<input id="topo" placeholder="Topography (flat, sloped, wooded, creek...)">
+<div class="row"><input id="zoning" placeholder="Zoning"><input id="utilities" placeholder="Utilities (water/septic/well/power)"></div>
+<input id="access" placeholder="Road access / easement notes">
+<textarea id="desc" placeholder="Notes / description" rows="3"></textarea>
+<div class="row"><textarea id="pros" placeholder="Pros" rows="2"></textarea><textarea id="cons" placeholder="Cons / concerns" rows="2"></textarea></div>
+<div class="row"><input id="nextStep" placeholder="Next step (call agent, visit...)"><input id="nextDate" type="date"></div>
+<fieldset><legend>Before-buying checklist</legend><div id="checks"></div></fieldset>
+<button type="submit" id="saveBtn">Save Property</button>
+<button type="button" class="alt" id="cancelEdit" style="display:none">Cancel editing</button>
+</form></details>
 
-<select id="interest">
-<option value="neutral">Neutral</option>
-<option value="high">High</option>
-<option value="low">Low</option>
-</select>
-
-<button type="submit">Save Property</button>
-</form>
-
-<!-- LIST -->
+<div id="tools" class="row"><button class="alt" id="exportCsv">⬇ Export CSV backup</button><button class="alt" id="exportJson">⬇ Export JSON backup</button><button class="alt" onclick="window.print()">🖨 Print list</button></div>
 <div id="listings"></div>
+<p class="muted">Free lookups on each card: Google Maps, FEMA flood map, USGS topo map, county tax/parcel search. No paid API. Removing a property archives it (restorable) — nothing is permanently deleted.</p>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import {
-    getFirestore,
-    enableIndexedDbPersistence,
-    collection,
-    addDoc,
-    onSnapshot,
-    deleteDoc,
-    updateDoc,
-    doc
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-  const firebaseConfig = {
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,enableIndexedDbPersistence,collection,addDoc,onSnapshot,updateDoc,doc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={
     apiKey: "AIzaSyAkEAZd2EDvEj3Kv6FCtXv8aWpIG-Rwq6A",
     authDomain: "real-estate-assessor.firebaseapp.com",
     projectId: "real-estate-assessor",
@@ -126,140 +67,96 @@ button.delete {
     messagingSenderId: "355094026419",
     appId: "1:355094026419:web:bcd1b78e93f697382af8c6"
   };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-  enableIndexedDbPersistence(db).catch(console.error);
-
-  let listings = [];
-  let openId = null;
-  let editId = null;
-
-  const listDiv = document.getElementById("listings");
-
-  const getNumber = (id) => {
-    const val = document.getElementById(id).value;
-    return val === "" ? null : parseFloat(val);
-  };
-  const formatMoney = (num) => num != null ? `$${num.toLocaleString(undefined, { maximumFractionDigits: 2 })}` : "";
-  const formatNumber = (num) => num != null ? num : "";
-
-  function render() {
-    const search = document.getElementById("search").value.toLowerCase();
-    const filter = document.getElementById("filter").value;
-    listDiv.innerHTML = "";
-
-    listings
-      .filter(item => (item.address?.toLowerCase().includes(search) || false) && (filter === "all" || item.interest === filter))
-      .forEach(item => {
-        const div = document.createElement("div");
-        div.className = `card ${item.interest}`;
-// ... inside the forEach loop in render() ...
-    
-    div.innerHTML = `
-      <div class="card-header">
-        <strong>${item.address}</strong>
-        <span>${openId === item.id ? '▲' : '▼'}</span>
-      </div>
-      ${openId === item.id ? `
-        <div class="card-body">
-          <p><b>Type:</b> ${item.type}</p>
-          ${item.type === 'house' ? `<p>${formatNumber(item.sqft)} sqft | ${formatNumber(item.beds)} bed | ${formatNumber(item.baths)} bath</p>` : ""}
-          <p><b>Cost:</b> ${formatMoney(item.cost)}</p>
-          <p><b>Acres:</b> ${formatNumber(item.acres)}</p>
-          <p><b>Flood:</b> ${formatNumber(item.floodFactor)}</p>
-          <p>${item.description || ""}</p>
-          <div style="display: flex; gap: 10px; margin-top: 15px;">
-            <button class="edit-btn" style="margin: 0; background: #3b82f6; width: 50px;">✏️</button>
-            <button class="delete-btn" style="margin: 0; background: #ef4444; flex-grow: 1;">Delete</button>
-          </div>
-        </div>
-      ` : ""}`;
-    
-    // Select elements specifically
-    const header = div.querySelector(".card-header");
-    header.onclick = (e) => {
-      e.stopPropagation(); // Prevents the click from bubbling up
-      openId = openId === item.id ? null : item.id;
-      render();
-    };
-    
-    if (openId === item.id) {
-      const editBtn = div.querySelector(".edit-btn");
-      const delBtn = div.querySelector(".delete-btn");
-    
-      editBtn.onclick = (e) => {
-        e.stopPropagation();
-        editItem(item);
-      };
-    
-      delBtn.onclick = async (e) => {
-        e.stopPropagation();
-        if (confirm("Delete this property?")) {
-          await deleteDoc(doc(db, "listings", item.id));
-        }
-      };
-    }
-    
-    listDiv.appendChild(div);
-      });
-  }
-
-  function editItem(item) {
-    editId = item.id;
-    document.getElementById("type").value = item.type;
-    document.getElementById("address").value = item.address;
-    document.getElementById("acres").value = item.acres || "";
-    document.getElementById("cost").value = item.cost || "";
-    document.getElementById("flood").value = item.floodFactor || "";
-    document.getElementById("topo").value = item.topography || "";
-    document.getElementById("desc").value = item.description || "";
-    document.getElementById("interest").value = item.interest;
-    document.getElementById("sqft").value = item.sqft || "";
-    document.getElementById("beds").value = item.beds || "";
-    document.getElementById("baths").value = item.baths || "";
-    document.getElementById("houseFields").style.display = item.type === "house" ? "block" : "none";
-    window.scrollTo(0, 0);
-  }
-
-  document.getElementById("form").onsubmit = async (e) => {
-    e.preventDefault();
-    const data = {
-      type: document.getElementById("type").value,
-      address: document.getElementById("address").value,
-      acres: getNumber("acres"),
-      cost: getNumber("cost"),
-      floodFactor: getNumber("flood"),
-      topography: document.getElementById("topo").value,
-      description: document.getElementById("desc").value,
-      interest: document.getElementById("interest").value,
-      sqft: getNumber("sqft"),
-      beds: getNumber("beds"),
-      baths: getNumber("baths")
-    };
-
-    if (editId) {
-      await updateDoc(doc(db, "listings", editId), data);
-      editId = null;
-    } else {
-      await addDoc(collection(db, "listings"), data);
-    }
-    e.target.reset();
-    document.getElementById("houseFields").style.display = "none";
-  };
-
-  onSnapshot(collection(db, "listings"), (s) => { listings = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
-  document.getElementById("search").oninput = render;
-  document.getElementById("filter").onchange = render;
-  document.getElementById("type").onchange = (e) => document.getElementById("houseFields").style.display = e.target.value === "house" ? "block" : "none";
-
-  function updateStatus() {
-    const el = document.getElementById("status");
-    el.textContent = navigator.onLine ? "🟢 Online" : "🔴 Offline";
-  }
-  window.addEventListener("online", updateStatus);
-  window.addEventListener("offline", updateStatus);
-  updateStatus();
-</script>
-</body>
-</html>
+const app=initializeApp(firebaseConfig),db=getFirestore(app);
+enableIndexedDbPersistence(db).catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const CHECKS=["Flood zone checked","Topography / drainage checked","Zoning allows my use","Water / septic / well confirmed","Power & internet confirmed","Road access / easement confirmed","Survey / boundaries checked","Title / liens checked","Taxes & HOA checked","Visited in person"];
+let listings=[],openId=null,editId=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=id=>{const v=$(id).value;return v===""?null:parseFloat(v)};
+const money=n=>n!=null&&!isNaN(n)?"$"+Number(n).toLocaleString(undefined,{maximumFractionDigits:0}):"—";
+$("checks").innerHTML=CHECKS.map((c,i)=>`<label class="check"><input type="checkbox" id="chk${i}"> ${c}</label>`).join("");
+function perAcre(i){return i.cost&&i.acres?i.cost/i.acres:null}
+function render(){
+ const q=$("search").value.toLowerCase(),f=$("filter").value,sf=$("statusFilter").value,arch=$("showArchived").checked;
+ let items=listings.filter(i=>(arch?!!i.archived:!i.archived)&&(f==="all"||i.interest===f)&&(sf==="all"||(i.status||"Watching")===sf)&&
+  [i.address,i.county,i.parcel,i.description,i.topography,i.zoning].join(" ").toLowerCase().includes(q));
+ const rank={high:0,neutral:1,low:2},sort=$("sort").value;
+ items.sort((a,b)=>sort==="priceAsc"?(a.cost??1e18)-(b.cost??1e18):sort==="perAcre"?(perAcre(a)??1e18)-(perAcre(b)??1e18):
+  sort==="acres"?(b.acres||0)-(a.acres||0):sort==="newest"?String(b.createdAt?.seconds||"").localeCompare(String(a.createdAt?.seconds||"")):
+  (rank[a.interest]??1)-(rank[b.interest]??1));
+ const active=listings.filter(i=>!i.archived);
+ $("summary").textContent=`${active.length} properties · ${active.filter(i=>i.interest==="high").length} high interest · ${active.filter(i=>(i.status||"Watching")==="Watching").length} watching`;
+ $("listings").innerHTML=items.length?"":'<p class="muted" style="text-align:center">No properties match.</p>';
+ items.forEach(item=>{
+  const div=document.createElement("div");div.className=`card ${esc(item.interest||"neutral")}`;
+  const pa=perAcre(item),addr=encodeURIComponent(item.address||"");
+  const done=(item.checklist||[]).filter(Boolean).length;
+  div.innerHTML=`<div class="card-header"><strong>${esc(item.address)}</strong> <span style="float:right">${openId===item.id?"▲":"▼"}</span><br>
+   <span class="badge">${esc(item.type||"land")}</span><span class="badge info">${esc(item.status||"Watching")}</span>
+   <span class="badge">${money(item.cost)}</span>${item.acres?`<span class="badge">${item.acres} ac</span>`:""}
+   ${pa?`<span class="badge">${money(pa)}/acre</span>`:""}
+   ${item.floodFactor!=null?`<span class="badge ${item.floodFactor>=5?"warn":""}">Flood ${item.floodFactor}/10</span>`:""}
+   <span class="badge">✓ ${done}/${CHECKS.length} checks</span></div>
+  ${openId===item.id?`<div class="card-body">
+   ${item.county||item.parcel?`<p><b>County/Parcel:</b> ${esc(item.county||"")} ${esc(item.parcel||"")}</p>`:""}
+   ${item.type==="house"?`<p>${item.sqft||"—"} sqft | ${item.beds||"—"} bed | ${item.baths||"—"} bath${item.cost&&item.sqft?` | ${money(item.cost/item.sqft)}/sqft`:""}</p>`:""}
+   <p><b>Topography:</b> ${esc(item.topography||"—")}</p>
+   <p><b>Flood:</b> factor ${item.floodFactor??"—"}${item.floodZone?` · zone ${esc(item.floodZone)}`:""}</p>
+   ${item.zoning?`<p><b>Zoning:</b> ${esc(item.zoning)}</p>`:""}${item.utilities?`<p><b>Utilities:</b> ${esc(item.utilities)}</p>`:""}
+   ${item.access?`<p><b>Access:</b> ${esc(item.access)}</p>`:""}${item.taxes!=null?`<p><b>Taxes:</b> ${money(item.taxes)}/yr</p>`:""}
+   ${item.description?`<p>${esc(item.description)}</p>`:""}
+   ${item.pros?`<p><b>Pros:</b> ${esc(item.pros)}</p>`:""}${item.cons?`<p><b>Cons:</b> ${esc(item.cons)}</p>`:""}
+   ${item.nextStep?`<p><b>Next:</b> ${esc(item.nextStep)}${item.nextDate?` (${esc(item.nextDate)})`:""}</p>`:""}
+   <p class="links"><b>Free lookups:</b>
+    <a target="_blank" href="https://www.google.com/maps/search/${addr}">Map</a>
+    <a target="_blank" href="https://msc.fema.gov/portal/search?AddressQuery=${addr}">FEMA flood</a>
+    <a target="_blank" href="https://apps.nationalmap.gov/viewer/">USGS topo</a>
+    <a target="_blank" href="https://www.google.com/search?q=${encodeURIComponent((item.county||"")+" county tax assessor parcel "+(item.parcel||item.address||""))}">County parcel/tax</a>
+    ${item.listingUrl?`<a target="_blank" href="${esc(item.listingUrl)}">Listing</a>`:""}</p>
+   <div class="row"><button class="small edit-btn">✏️ Edit</button>
+   ${item.archived?`<button class="small alt restore-btn">↩ Restore</button>`:`<button class="small danger archive-btn">Archive (not delete)</button>`}</div>
+  </div>`:""}`;
+  div.querySelector(".card-header").onclick=()=>{openId=openId===item.id?null:item.id;render()};
+  const eb=div.querySelector(".edit-btn");if(eb)eb.onclick=e=>{e.stopPropagation();editItem(item)};
+  const ab=div.querySelector(".archive-btn");if(ab)ab.onclick=async e=>{e.stopPropagation();if(confirm("Archive this property? It can be restored."))await updateDoc(doc(db,"listings",item.id),{archived:true,updatedAt:serverTimestamp()})};
+  const rb=div.querySelector(".restore-btn");if(rb)rb.onclick=async e=>{e.stopPropagation();await updateDoc(doc(db,"listings",item.id),{archived:false,updatedAt:serverTimestamp()})};
+  $("listings").appendChild(div);
+ });
+}
+function editItem(item){editId=item.id;$("formWrap").open=true;$("formTitle").textContent="✏️ Editing property";$("saveBtn").textContent="Save changes";$("cancelEdit").style.display="block";
+ const set=(id,v)=>$(id).value=v??"";
+ set("type",item.type||"land");set("interest",item.interest||"neutral");set("pstatus",item.status||"Watching");set("address",item.address);
+ set("county",item.county);set("parcel",item.parcel);set("listingUrl",item.listingUrl);set("acres",item.acres);set("cost",item.cost);
+ set("taxes",item.taxes);set("flood",item.floodFactor);set("floodZone",item.floodZone);set("topo",item.topography);set("zoning",item.zoning);
+ set("utilities",item.utilities);set("access",item.access);set("desc",item.description);set("pros",item.pros);set("cons",item.cons);
+ set("nextStep",item.nextStep);set("nextDate",item.nextDate);set("sqft",item.sqft);set("beds",item.beds);set("baths",item.baths);
+ CHECKS.forEach((_,i)=>$("chk"+i).checked=!!(item.checklist||[])[i]);
+ $("houseFields").style.display=item.type==="house"?"block":"none";window.scrollTo(0,0);}
+function resetForm(){$("form").reset();editId=null;$("formTitle").textContent="➕ Add a property";$("saveBtn").textContent="Save Property";$("cancelEdit").style.display="none";$("houseFields").style.display="none"}
+$("cancelEdit").onclick=resetForm;
+$("form").onsubmit=async e=>{e.preventDefault();
+ const data={type:$("type").value,address:$("address").value.trim(),county:$("county").value.trim(),parcel:$("parcel").value.trim(),
+ listingUrl:$("listingUrl").value.trim(),acres:num("acres"),cost:num("cost"),taxes:num("taxes"),floodFactor:num("flood"),
+ floodZone:$("floodZone").value.trim(),topography:$("topo").value.trim(),zoning:$("zoning").value.trim(),utilities:$("utilities").value.trim(),
+ access:$("access").value.trim(),description:$("desc").value.trim(),pros:$("pros").value.trim(),cons:$("cons").value.trim(),
+ nextStep:$("nextStep").value.trim(),nextDate:$("nextDate").value,interest:$("interest").value,status:$("pstatus").value,
+ sqft:num("sqft"),beds:num("beds"),baths:num("baths"),checklist:CHECKS.map((_,i)=>$("chk"+i).checked),updatedAt:serverTimestamp()};
+ if(!editId&&listings.some(i=>!i.archived&&(i.address||"").trim().toLowerCase()===data.address.toLowerCase()))
+  if(!confirm("A property with this address already exists. Save anyway?"))return;
+ try{if(editId)await updateDoc(doc(db,"listings",editId),data);
+ else await addDoc(collection(db,"listings"),{...data,archived:false,createdAt:serverTimestamp()});
+ resetForm();}catch(err){alert("Could not save: "+err.message)}};
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+$("exportJson").onclick=()=>download("properties-backup.json",JSON.stringify(listings,null,2),"application/json");
+$("exportCsv").onclick=()=>{const cols=["address","type","status","interest","cost","acres","county","parcel","floodFactor","floodZone","topography","zoning","utilities","taxes","listingUrl","description","pros","cons","nextStep","nextDate","archived"];
+ const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+ download("properties-backup.csv",[cols.join(","),...listings.map(i=>cols.map(c=>cell(i[c])).join(","))].join("\n"),"text/csv")};
+onSnapshot(collection(db,"listings"),s=>{listings=s.docs.map(d=>({id:d.id,...d.data()}));render()},
+ err=>{$("status").textContent="⚠️ Could not load properties: "+err.message});
+["search","filter","statusFilter","sort","showArchived"].forEach(id=>$(id).addEventListener("input",render));
+$("type").onchange=e=>$("houseFields").style.display=e.target.value==="house"?"block":"none";
+const upd=()=>$("status").textContent=navigator.onLine?"🟢 Online":"🔴 Offline (saved changes sync later)";
+addEventListener("online",upd);addEventListener("offline",upd);upd();
+</script></body></html>
